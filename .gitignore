@@ -1,0 +1,34 @@
+# Repertoire de travail Terraform (providers telecharges, config backend)
+.terraform/
+
+# Etat : il vit dans S3. Une copie locale ne doit JAMAIS etre commitee
+# (inventaire complet, parfois des secrets en clair).
+*.tfstate
+*.tfstate.*
+
+# Plans sauvegardes : contiennent les valeurs, sensibles comprises
+*.tfplan
+*.plan
+
+# Configuration partielle du backend : contient l'identifiant du compte AWS
+backend.hcl
+
+# Variables locales eventuelles (souvent des secrets)
+*.tfvars
+*.tfvars.json
+!example.tfvars
+
+# Surcharges locales et config CLI
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Journaux de crash
+crash.log
+crash.*.log
+
+# .terraform.lock.hcl est volontairement COMMITE : il fige les versions et
+# les empreintes des providers (integrite de la chaine d'approvisionnement).

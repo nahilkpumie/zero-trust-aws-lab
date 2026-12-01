@@ -1,0 +1,62 @@
+name: terraform-plan
+
+on:
+  push:
+    branches: [main]
+
+# Moindre privilege pour le GITHUB_TOKEN : tout le reste est a "none".
+permissions:
+  id-token: write # demander un jeton OIDC a GitHub
+  contents: read  # lire le code, rien d'autre
+
+# Un seul plan a la fois : evite deux runs concurrents sur le meme verrou.
+concurrency:
+  group: terraform-plan
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      # Actions epinglees par SHA (immuable), tag en commentaire pour la lisibilite.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # ne laisse pas le GITHUB_TOKEN dans .git/config
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.2 # meme version qu'en local
+          terraform_wrapper: false
+
+      # Federation OIDC : GitHub signe un JWT (sub = repo:nahilkpumie/zero-trust-aws-lab:ref:refs/heads/main,
+      # aud = sts.amazonaws.com), puis AWS STS le verifie et renvoie des
+      # identifiants temporaires. Aucun secret stocke dans GitHub.
+      # L'ARN du role n'est pas un secret, mais il contient l'identifiant du
+      # compte : il vient d'une variable de depot, pas du code public.
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          role-session-name: gha-plan-${{ github.run_id }}
+          aws-region: eu-west-3
+          # Depot public = journaux publics : l'identifiant du compte est
+          # remplace par *** dans toute la suite des logs (ARN du plan compris).
+          mask-aws-account-id: true
+
+      - name: Terraform init
+        run: terraform init -input=false -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
+
+      - name: Terraform fmt
+        run: terraform fmt -check -recursive
+
+      - name: Terraform validate
+        run: terraform validate -no-color
+
+      # Jamais d'apply dans ce workflow. Le role n'en aurait de toute facon
+      # pas les droits : double barriere.
+      - name: Terraform plan
+        run: terraform plan -input=false -no-color -lock-timeout=60s
