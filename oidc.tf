@@ -90,6 +90,7 @@ data "aws_iam_policy_document" "plan_readonly" {
     actions = [
       "s3:ListBucket",
       "s3:GetBucket*",
+      "s3:ListTagsForResource", # tags des buckets lus via S3 Control
       "s3:GetAccelerateConfiguration",
       "s3:GetLifecycleConfiguration",
       "s3:GetReplicationConfiguration",
@@ -109,11 +110,13 @@ data "aws_iam_policy_document" "plan_readonly" {
   }
 
   # Verrou natif S3 (use_lockfile) : plan cree puis supprime "<key>.tflock".
+  # GetObject : Terraform relit le verrou (son ID) avant de le supprimer ; sans
+  # ce droit, il reste en place et bloque les executions suivantes.
   # L'ecriture est limitee a CE SEUL objet : le role peut verrouiller,
   # jamais reecrire l'etat lui-meme (plan n'ecrit pas l'etat).
   statement {
     sid       = "StateLockWrite"
-    actions   = ["s3:PutObject", "s3:DeleteObject"]
+    actions   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
     resources = ["arn:aws:s3:::${local.state_bucket_name}/${local.state_key}.tflock"]
   }
 
