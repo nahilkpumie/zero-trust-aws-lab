@@ -28,10 +28,17 @@ data "aws_iam_policy_document" "github_trust" {
 
     # StringEquals et non StringLike : aucun joker. Une PR, une autre branche,
     # un tag ou un fork produisent un autre "sub" et sont refuses.
+    # Forme immuable du "sub" : GitHub y joint les identifiants numeriques du
+    # proprietaire et du depot (owner@id/repo@id). Un nom est reattribuable, un
+    # identifiant ne l'est pas. Si le depot est renomme, ou si le pseudo est
+    # libere puis recupere par un tiers qui recree un depot du meme nom, le
+    # "sub" emis differe et ne peut plus assumer le role.
+    # Contrepartie voulue : apres un renommage, il faut mettre a jour les
+    # variables, car le nom reste lui aussi verifie.
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_owner}/${var.github_repo}:ref:refs/heads/main"]
+      values   = ["repo:${var.github_owner}@${var.github_owner_id}/${var.github_repo}@${var.github_repo_id}:ref:refs/heads/main"]
     }
   }
 }

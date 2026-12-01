@@ -32,7 +32,7 @@ jobs:
           terraform_version: 1.17.2 # meme version qu'en local
           terraform_wrapper: false
 
-      # Federation OIDC : GitHub signe un JWT (sub = repo:nahilkpumie/zero-trust-aws-lab:ref:refs/heads/main,
+      # Federation OIDC : GitHub signe un JWT (sub = repo:nahilkpumie@354371543/zero-trust-aws-lab@1479354040:ref:refs/heads/main,
       # aud = sts.amazonaws.com), puis AWS STS le verifie et renvoie des
       # identifiants temporaires. Aucun secret stocke dans GitHub.
       # L'ARN du role n'est pas un secret, mais il contient l'identifiant du

@@ -13,6 +13,18 @@ variable "github_repo" {
   default = "zero-trust-aws-lab"
 }
 
+# Identifiants numeriques GitHub, immuables : voir le "sub" dans oidc.tf.
+# Type string : ils sont concatenes tels quels et jamais calcules.
+variable "github_owner_id" {
+  type    = string
+  default = "354371543"
+}
+
+variable "github_repo_id" {
+  type    = string
+  default = "1479354040"
+}
+
 locals {
   # Le bloc backend n'accepte que des litteraux : ces valeurs y sont recopiees
   # a l'identique. Les centraliser ici evite la divergence avec les droits IAM.

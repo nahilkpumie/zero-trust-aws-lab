@@ -31,9 +31,11 @@ GitHub Actions ne detient **aucune cle AWS**. A chaque execution, GitHub
 signe un jeton JWT ; AWS STS verifie sa signature, puis deux conditions
 en `StringEquals` (aucun joker) :
 - `aud = sts.amazonaws.com` : le jeton a ete emis pour AWS ;
-- `sub = repo:nahilkpumie/zero-trust-aws-lab:ref:refs/heads/main` : seul ce
-  depot et cette branche. Une PR, un fork, un tag ou une autre branche sont
-  refuses.
+- `sub = repo:nahilkpumie@354371543/zero-trust-aws-lab@1479354040:ref:refs/heads/main` :
+  seul ce depot et cette branche. Une PR, un fork, un tag ou une autre branche
+  sont refuses. Les identifiants numeriques (proprietaire, depot) sont
+  immuables : un depot renomme, ou recree par un tiers ayant recupere le
+  pseudo, produit un autre `sub` et est refuse.
 
 Les identifiants obtenus expirent apres une heure au plus. **Attaque
 contree :** vol d'une cle longue duree stockee en secret CI.
